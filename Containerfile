@@ -69,16 +69,15 @@ RUN YQ_VERSION=v4.52.5 && \
 
 # Copy nullclaw binary and default config from upstream
 COPY --from=nullclaw /usr/local/bin/nullclaw /usr/local/bin/nullclaw
-COPY --from=nullclaw /nullclaw-data /nullclaw-data
+COPY --from=nullclaw /nullclaw-data /home/agent
 
 # Create non-root agent user and fix ownership
 RUN adduser --disabled-password --gecos "" --uid 1000 agent && \
     mkdir -p /home/agent/workspace && \
-    chown -R agent:agent /home/agent && \
-    chown -R agent:agent /nullclaw-data
+    chown -R agent:agent /home/agent
 
-ENV NULLCLAW_WORKSPACE=/nullclaw-data/workspace \
-    NULLCLAW_HOME=/nullclaw-data \
+ENV NULLCLAW_WORKSPACE=/home/agent/workspace \
+    NULLCLAW_HOME=/home/agent \
     HOME=/home/agent \
     NULLCLAW_GATEWAY_PORT=3000
 
