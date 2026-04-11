@@ -36,6 +36,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
     git \
     jq \
+    gettext-base \
     openssh-client \
     python3 \
     python3-pip \
