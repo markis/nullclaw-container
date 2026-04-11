@@ -1,0 +1,89 @@
+# syntax=docker/dockerfile:1
+
+# Stage 1: Extract nullclaw binary and default config from upstream image
+FROM ghcr.io/nullclaw/nullclaw@sha256:7d47eecf610c6178f476bc75498ff3d43ee3072bcd9a9ea305006eded7cfad28 AS nullclaw
+
+# Stage 2: Debian slim runtime with DevOps tooling
+FROM debian@sha256:4724b8cc51e33e398f0e2e15e18d5ec2851ff0c2280647e1310bc1642182655d
+
+ARG TARGETARCH
+
+# Validate TARGETARCH
+RUN case "${TARGETARCH}" in \
+      amd64|arm64) echo "Building for ${TARGETARCH}" ;; \
+      *) echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac
+
+# Set up apt repos for kubectl and gh CLI, then install all packages in one layer
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    gnupg \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /etc/apt/keyrings \
+    && curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.32/deb/Release.key \
+       | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg \
+    && echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.32/deb/ /' \
+       > /etc/apt/sources.list.d/kubernetes.list \
+    && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+       | gpg --dearmor -o /usr/share/keyrings/githubcli-archive-keyring.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+       > /etc/apt/sources.list.d/github-cli.list \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    bash \
+    coreutils \
+    curl \
+    wget \
+    git \
+    jq \
+    openssh-client \
+    python3 \
+    python3-pip \
+    dnsutils \
+    kubectl \
+    gh \
+    && apt-get purge -y gnupg && apt-get autoremove -y \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install helm (pinned version with checksum verification)
+RUN HELM_VERSION=v4.1.4 && \
+    HELM_ARCHIVE="helm-${HELM_VERSION}-linux-${TARGETARCH}.tar.gz" && \
+    curl -fsSL "https://get.helm.sh/${HELM_ARCHIVE}" -o "/tmp/${HELM_ARCHIVE}" && \
+    curl -fsSL "https://get.helm.sh/${HELM_ARCHIVE}.sha256sum" -o /tmp/helm.sha256 && \
+    (cd /tmp && sha256sum -c helm.sha256) && \
+    tar -xz -C /tmp -f "/tmp/${HELM_ARCHIVE}" && \
+    mv /tmp/linux-${TARGETARCH}/helm /usr/local/bin/helm && \
+    rm -rf "/tmp/${HELM_ARCHIVE}" /tmp/helm.sha256 /tmp/linux-${TARGETARCH}
+
+# Install yq (pinned version with checksum verification)
+# SHA-256 is field 19 in the checksums file (filename + 31 hash types, SHA-256 is #18)
+RUN YQ_VERSION=v4.52.5 && \
+    YQ_BINARY="yq_linux_${TARGETARCH}" && \
+    curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/${YQ_BINARY}" -o /tmp/yq && \
+    YQ_SHA256=$(curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/checksums" \
+        | grep "^${YQ_BINARY} " | awk '{print $19}') && \
+    echo "${YQ_SHA256}  /tmp/yq" | sha256sum -c && \
+    mv /tmp/yq /usr/local/bin/yq && \
+    chmod +x /usr/local/bin/yq
+
+# Copy nullclaw binary and default config from upstream
+COPY --from=nullclaw /usr/local/bin/nullclaw /usr/local/bin/nullclaw
+COPY --from=nullclaw /nullclaw-data /nullclaw-data
+
+# Create non-root agent user and fix ownership
+RUN adduser --disabled-password --gecos "" --uid 1000 agent && \
+    mkdir -p /home/agent/workspace && \
+    chown -R agent:agent /home/agent && \
+    chown -R agent:agent /nullclaw-data
+
+ENV NULLCLAW_WORKSPACE=/nullclaw-data/workspace \
+    NULLCLAW_HOME=/nullclaw-data \
+    HOME=/nullclaw-data \
+    NULLCLAW_GATEWAY_PORT=3000
+
+EXPOSE 3000
+USER agent
+WORKDIR /home/agent/workspace
+
+ENTRYPOINT ["nullclaw"]
+CMD ["gateway"]
