@@ -76,6 +76,7 @@ RUN adduser --disabled-password --gecos "" --uid 1000 agent && \
     chown -R agent:agent /home/agent && \
     chown -R agent:agent /nullclaw-data
 
+# Nullclaw Environment
 ENV NULLCLAW_WORKSPACE=/nullclaw-data/workspace \
     NULLCLAW_HOME=/nullclaw-data \
     HOME=/nullclaw-data \
