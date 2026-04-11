@@ -79,7 +79,7 @@ RUN adduser --disabled-password --gecos "" --uid 1000 agent && \
 
 ENV NULLCLAW_WORKSPACE=/nullclaw-data/workspace \
     NULLCLAW_HOME=/nullclaw-data \
-    HOME=/nullclaw-data \
+    HOME=/home/agent \
     NULLCLAW_GATEWAY_PORT=3000
 
 EXPOSE 3000
