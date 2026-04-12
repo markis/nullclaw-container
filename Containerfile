@@ -38,6 +38,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     jq \
     gettext-base \
     openssh-client \
+    pandoc \
+    tesseract-ocr \
     python3 \
     python3-pip \
     dnsutils \
