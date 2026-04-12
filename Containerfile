@@ -4,7 +4,7 @@
 FROM ghcr.io/nullclaw/nullclaw@sha256:7d47eecf610c6178f476bc75498ff3d43ee3072bcd9a9ea305006eded7cfad28 AS nullclaw
 
 # Stage 2: Debian slim runtime with DevOps tooling
-FROM debian@sha256:4724b8cc51e33e398f0e2e15e18d5ec2851ff0c2280647e1310bc1642182655d
+FROM debian@sha256:4ffb3a1511099754cddc70eb1b12e50ffdb67619aa0ab6c13fcd800a78ef7c7a
 
 ARG TARGETARCH
 
