@@ -80,7 +80,8 @@ RUN YQ_VERSION=v4.52.5 && \
 ENV PLAYWRIGHT_BROWSERS_PATH=/usr/local/ms-playwright
 RUN pip3 install --break-system-packages playwright && \
     playwright install --with-deps chromium && \
-    chmod -R 755 /usr/local/ms-playwright
+    chmod -R 755 /usr/local/ms-playwright && \
+    ln -sf "$(find /usr/local/ms-playwright -name chrome -type f | head -1)" /usr/local/bin/chromium
 
 # Copy nullclaw binary and default config from upstream
 COPY --from=nullclaw /usr/local/bin/nullclaw /usr/local/bin/nullclaw
