@@ -37,10 +37,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     jq \
     gettext-base \
+    imagemagick \
+    openssl \
     openssh-client \
     pandoc \
+    poppler-utils \
+    ripgrep \
     tesseract-ocr \
     tesseract-ocr-eng \
+    unzip \
     python3 \
     python3-pip \
     dnsutils \
