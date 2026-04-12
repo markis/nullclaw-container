@@ -40,6 +40,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     openssh-client \
     pandoc \
     tesseract-ocr \
+    tesseract-ocr-eng \
     python3 \
     python3-pip \
     dnsutils \
