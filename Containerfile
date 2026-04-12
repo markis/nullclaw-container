@@ -75,6 +75,13 @@ RUN YQ_VERSION=v4.52.5 && \
     mv /tmp/yq /usr/local/bin/yq && \
     chmod +x /usr/local/bin/yq
 
+# Install Playwright and Chromium with system dependencies
+# PLAYWRIGHT_BROWSERS_PATH set to a system-wide location so the agent user can access it
+ENV PLAYWRIGHT_BROWSERS_PATH=/usr/local/ms-playwright
+RUN pip3 install --break-system-packages playwright && \
+    playwright install --with-deps chromium && \
+    chmod -R 755 /usr/local/ms-playwright
+
 # Copy nullclaw binary and default config from upstream
 COPY --from=nullclaw /usr/local/bin/nullclaw /usr/local/bin/nullclaw
 COPY --from=nullclaw /nullclaw-data /home/agent
@@ -87,7 +94,8 @@ RUN adduser --disabled-password --gecos "" --uid 1000 agent && \
 ENV NULLCLAW_WORKSPACE=/home/agent/workspace \
     NULLCLAW_HOME=/home/agent \
     HOME=/home/agent \
-    NULLCLAW_GATEWAY_PORT=3000
+    NULLCLAW_GATEWAY_PORT=3000 \
+    PLAYWRIGHT_BROWSERS_PATH=/usr/local/ms-playwright
 
 EXPOSE 3000
 USER agent
