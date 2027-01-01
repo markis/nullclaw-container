@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 
 # Stage 1: Extract nullclaw binary and default config from upstream image
-FROM ghcr.io/nullclaw/nullclaw@sha256:7d47eecf610c6178f476bc75498ff3d43ee3072bcd9a9ea305006eded7cfad28 AS nullclaw
+FROM ghcr.io/nullclaw/nullclaw@sha256:c866ee2e1bddc93ac027ddcea5e028f2ebef8bd1ed61874596ca6f9de487d410 AS nullclaw
 
 # Stage 2: Debian slim runtime with DevOps tooling
-FROM debian@sha256:4ffb3a1511099754cddc70eb1b12e50ffdb67619aa0ab6c13fcd800a78ef7c7a
+FROM debian@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
 
 ARG TARGETARCH
 
